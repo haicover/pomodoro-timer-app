@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZenFocus | Pomodoro Timer & Productivity Suite</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Tối ưu hóa năng suất làm việc của bạn với ZenFocus. Bộ đếm thời gian Pomodoro kết hợp âm thanh thư giãn, quản lý công việc và phân tích chi tiết.">
+  <meta name="keywords" content="pomodoro, timer, productivity, focus, task manager, ambient sounds, zenfocus">
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍅</text></svg>">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js and Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-midnight dark-mode">
+  <!-- Visual Flash Screen Overlay for Silent Notifications -->
+  <div id="flash-overlay" class="flash-overlay"></div>
+
+  <div class="app-container">
+    <!-- Main Header -->
+    <header class="main-header">
+      <div class="logo">
+        <span class="logo-icon">🍅</span>
+        <h1>ZenFocus</h1>
+      </div>
+      <div class="header-actions">
+        <!-- Quick Stats Quickview -->
+        <div class="quick-stats">
+          <div class="stat-bubble" title="Pomodoros hoàn thành hôm nay">
+            <i data-lucide="award"></i>
+            <span id="today-pomodoro-count">0</span>
+          </div>
+          <div class="stat-bubble" title="Tổng thời gian tập trung (phút)">
+            <i data-lucide="clock"></i>
+            <span id="today-focus-minutes">0</span>m
+          </div>
+        </div>
+        <!-- Action Buttons -->
+        <button id="btn-stats" class="icon-button" title="Thống kê & Báo cáo">
+          <i data-lucide="bar-chart-2"></i>
+        </button>
+        <button id="btn-settings" class="icon-button" title="Cài đặt">
+          <i data-lucide="settings"></i>
+        </button>
+        <button id="btn-theme-toggle" class="icon-button" title="Chuyển chế độ Sáng/Tối">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="main-content">
+      
+      <!-- LEFT SECTION: TIMER & AUDIO -->
+      <section class="left-panel">
+        
+        <!-- Timer Card -->
+        <div class="card timer-card">
+          <!-- State Selector Tabs -->
+          <div class="timer-modes">
+            <button class="mode-tab active" data-mode="focus">Làm việc</button>
+            <button class="mode-tab" data-mode="shortBreak">Nghỉ ngắn</button>
+            <button class="mode-tab" data-mode="longBreak">Nghỉ dài</button>
+          </div>
+
+          <!-- Circular Clock Display -->
+          <div class="clock-container">
+            <svg class="progress-ring" width="300" height="300">
+              <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.06)" stroke-width="12" fill="transparent" r="130" cx="150" cy="150"/>
+              <circle id="timer-progress" class="progress-ring__circle" stroke="var(--accent-color)" stroke-width="12" fill="transparent" r="130" cx="150" cy="150" stroke-linecap="round"/>
+            </svg>
+            <div class="clock-face">
+              <div id="timer-display" class="timer-display">25:00</div>
+              <div id="timer-status-text" class="timer-status-text">SẴN SÀNG TẬP TRUNG</div>
+              <div id="timer-cycle-indicator" class="timer-cycle-indicator">Chu kỳ: 1/4</div>
+            </div>
+          </div>
+
+          <!-- Clock Controls -->
+          <div class="timer-controls">
+            <button id="btn-reset" class="control-button secondary-control" title="Đặt lại">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+            <button id="btn-play-pause" class="control-button primary-control" title="Bắt đầu">
+              <i data-lucide="play" class="play-icon"></i>
+              <i data-lucide="pause" class="pause-icon hidden"></i>
+            </button>
+            <button id="btn-skip" class="control-button secondary-control" title="Bỏ qua">
+              <i data-lucide="skip-forward"></i>
+            </button>
+          </div>
+
+          <!-- Selected Task HUD -->
+          <div id="active-task-hud" class="active-task-hud empty">
+            <div class="hud-label">Đang thực hiện:</div>
+            <div class="hud-content">
+              <div class="hud-title-container">
+                <button id="btn-complete-hud" class="checkbox-hud" title="Đánh dấu hoàn thành">
+                  <i data-lucide="circle"></i>
+                  <i data-lucide="check" class="check-icon"></i>
+                </button>
+                <span id="hud-task-title" class="hud-task-title">Chưa chọn công việc</span>
+              </div>
+              <div class="hud-meta">
+                <span id="hud-task-category" class="tag category-tag">Học tập</span>
+                <span id="hud-task-pomodoros" class="task-pomo-count"><i data-lucide="tomato"></i> 0</span>
+              </div>
+            </div>
+            <button id="btn-detach-task" class="detach-button" title="Bỏ chọn">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Ambient Soundscapes Card -->
+        <div class="card soundscapes-card">
+          <div class="card-header">
+            <h3><i data-lucide="music"></i> Âm thanh tập trung</h3>
+            <div class="audio-switch-container">
+              <label class="switch">
+                <input type="checkbox" id="ambient-toggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="soundscape-grid">
+            <button class="soundscape-btn" data-sound="whiteNoise">
+              <i data-lucide="radio"></i>
+              <span>Tiếng ồn trắng</span>
+            </button>
+            <button class="soundscape-btn" data-sound="brownNoise">
+              <i data-lucide="activity"></i>
+              <span>Tiếng ồn nâu</span>
+            </button>
+            <button class="soundscape-btn" data-sound="rain">
+              <i data-lucide="cloud-rain"></i>
+              <span>Mưa rơi</span>
+            </button>
+            <button class="soundscape-btn" data-sound="wind">
+              <i data-lucide="wind"></i>
+              <span>Gió thổi</span>
+            </button>
+          </div>
+
+          <div class="audio-controls-panel">
+            <div class="volume-slider-container">
+              <i data-lucide="volume-2"></i>
+              <input type="range" id="ambient-volume" min="0" max="1" step="0.05" value="0.5" class="volume-slider">
+              <span id="volume-val">50%</span>
+            </div>
+            
+            <div class="sleep-timer-container">
+              <i data-lucide="hourglass"></i>
+              <select id="sleep-timer" class="sleep-timer-select">
+                <option value="0">Hẹn giờ tắt nhạc</option>
+                <option value="5">5 phút</option>
+                <option value="15">15 phút</option>
+                <option value="30">30 phút</option>
+                <option value="60">60 phút</option>
+              </select>
+              <span id="sleep-timer-remaining" class="sleep-timer-remaining hidden">00:00</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT SECTION: TASK MANAGER -->
+      <section class="right-panel">
+        
+        <!-- Task Card -->
+        <div class="card tasks-card">
+          <div class="card-header flex-header">
+            <div class="title-with-count">
+              <h3><i data-lucide="check-square"></i> Danh sách công việc</h3>
+              <span id="todo-count" class="badge">0</span>
+            </div>
+            <button id="btn-toggle-add-task" class="btn btn-primary btn-sm">
+              <i data-lucide="plus"></i> Thêm việc
+            </button>
+          </div>
+
+          <!-- Add Task Inline Panel (Collapsible) -->
+          <div id="add-task-panel" class="add-task-panel hidden">
+            <form id="add-task-form">
+              <div class="form-group">
+                <input type="text" id="task-name" placeholder="Hôm nay bạn cần làm gì?" required class="form-control">
+              </div>
+              <div class="form-row">
+                <div class="form-group col">
+                  <label for="task-category"><i data-lucide="tag"></i> Chủ đề</label>
+                  <select id="task-category" class="form-control">
+                    <option value="Work">Công việc</option>
+                    <option value="Study">Học tập</option>
+                    <option value="Personal">Cá nhân</option>
+                    <option value="Creative">Sáng tạo</option>
+                    <option value="Health">Sức khỏe</option>
+                  </select>
+                </div>
+                <div class="form-group col">
+                  <label for="task-priority"><i data-lucide="flag"></i> Ưu tiên</label>
+                  <select id="task-priority" class="form-control">
+                    <option value="Low">Thấp</option>
+                    <option value="Medium" selected>Trung bình</option>
+                    <option value="High">Cao</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col">
+                  <label for="task-deadline"><i data-lucide="calendar"></i> Hạn chót</label>
+                  <input type="date" id="task-deadline" class="form-control">
+                </div>
+                <div class="form-group col">
+                  <label for="task-target-pomo"><i data-lucide="tomato"></i> Target Pomodoro</label>
+                  <input type="number" id="task-target-pomo" min="1" max="10" value="1" class="form-control">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" id="btn-cancel-add" class="btn btn-secondary btn-sm">Hủy</button>
+                <button type="submit" class="btn btn-accent btn-sm">Tạo task</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Task Filters -->
+          <div class="task-filters">
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all">Tất cả</button>
+              <button class="filter-pill" data-filter="Work">Công việc</button>
+              <button class="filter-pill" data-filter="Study">Học tập</button>
+              <button class="filter-pill" data-filter="Personal">Cá nhân</button>
+              <button class="filter-pill" data-filter="active">Đang chạy</button>
+            </div>
+          </div>
+
+          <!-- Task List -->
+          <div class="task-lists-wrapper">
+            <div id="task-list-todo" class="task-list">
+              <!-- JS will inject tasks here -->
+            </div>
+            
+            <!-- Collapsible Completed Tasks List -->
+            <div class="completed-tasks-toggle">
+              <button id="btn-toggle-completed" class="toggle-link">
+                <span>Đã hoàn thành (<span id="completed-count">0</span>)</span>
+                <i data-lucide="chevron-down" class="chevron-icon"></i>
+              </button>
+            </div>
+            <div id="task-list-completed" class="task-list completed-list hidden">
+              <!-- JS will inject completed tasks here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- History & Interrupted Sessions Log -->
+        <div class="card history-card">
+          <div class="card-header">
+            <h3><i data-lucide="history"></i> Nhật ký phiên gián đoạn</h3>
+          </div>
+          <div class="history-content">
+            <ul id="interruption-log" class="interruption-list">
+              <!-- JS will inject interrupted logs here -->
+              <li class="empty-log-msg">Chưa có phiên gián đoạn nào được ghi nhận hôm nay.</li>
+            </ul>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- OVERLAY 1: STATISTICS & REPORTS (MODAL/PANEL) -->
+  <div id="stats-overlay" class="modal-overlay hidden">
+    <div class="modal-card stats-modal-card">
+      <div class="modal-header">
+        <h2><i data-lucide="bar-chart-2"></i> Báo cáo & Phân tích Năng suất</h2>
+        <button class="close-modal btn-close-stats"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body stats-body">
+        
+        <!-- Stats Summary Numbers -->
+        <div class="stats-summary-grid">
+          <div class="summary-box">
+            <div class="summary-value" id="stats-total-pomo">0</div>
+            <div class="summary-label">Pomodoros Hoàn Thành</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-value" id="stats-total-minutes">0</div>
+            <div class="summary-label">Phút Tập Trung Tích Lũy</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-value" id="stats-success-rate">0%</div>
+            <div class="summary-label">Tỷ lệ Hoàn Thành</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-value" id="stats-interrupted-count">0</div>
+            <div class="summary-label">Phiên Bị Gián Đoạn</div>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+          <div class="chart-container-box">
+            <h4>Thời gian tập trung theo ngày (phút)</h4>
+            <div class="canvas-wrapper">
+              <canvas id="chart-focus-time"></canvas>
+            </div>
+          </div>
+          <div class="chart-container-box">
+            <h4>Phân tích theo chủ đề (phút)</h4>
+            <div class="canvas-wrapper">
+              <canvas id="chart-category-dist"></canvas>
+            </div>
+          </div>
+          <div class="chart-container-box full-width-chart">
+            <h4>So sánh năng suất: Hoàn thành vs Gián đoạn</h4>
+            <div class="canvas-wrapper">
+              <canvas id="chart-productivity-ratio"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Import/Export Section -->
+        <div class="data-management-panel">
+          <h3><i data-lucide="database"></i> Quản lý dữ liệu</h3>
+          <p>Sao lưu dữ liệu học tập và làm việc của bạn hoặc nhập dữ liệu từ thiết bị khác.</p>
+          <div class="data-actions">
+            <button id="btn-export-data" class="btn btn-secondary"><i data-lucide="download"></i> Xuất file JSON</button>
+            <button id="btn-import-trigger" class="btn btn-secondary"><i data-lucide="upload"></i> Nhập file JSON</button>
+            <input type="file" id="import-file-input" accept=".json" class="hidden">
+            <button id="btn-clear-data" class="btn btn-danger"><i data-lucide="trash-2"></i> Xóa tất cả dữ liệu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY 2: SETTINGS MODAL -->
+  <div id="settings-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i data-lucide="settings"></i> Cài đặt ZenFocus</h2>
+        <button class="close-modal btn-close-settings"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="settings-form">
+          <!-- Time Settings -->
+          <fieldset class="settings-section">
+            <legend><i data-lucide="timer"></i> Cấu hình thời gian (phút)</legend>
+            <div class="settings-grid-3">
+              <div class="form-group">
+                <label for="settings-work-duration">Làm việc</label>
+                <input type="number" id="settings-work-duration" min="1" max="120" value="25" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="settings-short-break">Nghỉ ngắn</label>
+                <input type="number" id="settings-short-break" min="1" max="60" value="5" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="settings-long-break">Nghỉ dài</label>
+                <input type="number" id="settings-long-break" min="1" max="60" value="15" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group margin-top-sm">
+              <label for="settings-cycle-interval">Số chu kỳ trước khi nghỉ dài</label>
+              <input type="number" id="settings-cycle-interval" min="1" max="10" value="4" class="form-control" required>
+            </div>
+          </fieldset>
+
+          <!-- Themes & UI Customization -->
+          <fieldset class="settings-section">
+            <legend><i data-lucide="palette"></i> Giao diện & Chủ đề</legend>
+            <div class="form-group">
+              <label>Lựa chọn chủ đề màu</label>
+              <div class="theme-selector-grid">
+                <div class="theme-option theme-opt-midnight active" data-theme="midnight">
+                  <div class="theme-preview"></div>
+                  <span>Đêm huyền bí</span>
+                </div>
+                <div class="theme-option theme-opt-cyberpunk" data-theme="cyberpunk">
+                  <div class="theme-preview"></div>
+                  <span>Cyberpunk</span>
+                </div>
+                <div class="theme-option theme-opt-aurora" data-theme="aurora">
+                  <div class="theme-preview"></div>
+                  <span>Aurora Cực quang</span>
+                </div>
+                <div class="theme-option theme-opt-forest" data-theme="forest">
+                  <div class="theme-preview"></div>
+                  <span>Rừng thông</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="settings-clock-style">Kiểu đồng hồ</label>
+              <select id="settings-clock-style" class="form-control">
+                <option value="circular">Vòng tròn tiến trình</option>
+                <option value="minimalist">Tối giản (Chữ lớn)</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <!-- Notifications settings -->
+          <fieldset class="settings-section">
+            <legend><i data-lucide="bell"></i> Thông báo & Tập trung</legend>
+            <div class="checkbox-setting-row">
+              <label for="settings-sound-alert">
+                <span class="setting-title">Phát âm báo kết thúc chu kỳ</span>
+                <span class="setting-description">Phát nhạc chuông nhẹ nhàng khi hết thời gian.</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="settings-sound-alert" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="checkbox-setting-row">
+              <label for="settings-flash-alert">
+                <span class="setting-title">Nhấp nháy màn hình thông báo (Silent Mode)</span>
+                <span class="setting-description">Phù hợp khi làm việc ở thư viện, nơi công cộng.</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="settings-flash-alert">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="checkbox-setting-row">
+              <label for="settings-vibrate-alert">
+                <span class="setting-title">Rung thiết bị khi kết thúc</span>
+                <span class="setting-description">Rung nhẹ điện thoại/máy tính bảng khi hết chu kỳ.</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="settings-vibrate-alert" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="checkbox-setting-row">
+              <label for="settings-prevent-leave">
+                <span class="setting-title">Nhắc nhở khi thoát tab giữa chừng</span>
+                <span class="setting-description">Cảnh báo nếu bạn vô tình đóng trang web lúc đang đếm ngược.</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="settings-prevent-leave" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary btn-close-settings">Hủy</button>
+            <button type="submit" class="btn btn-accent">Lưu cài đặt</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY 3: INTERRUPTION MODAL -->
+  <div id="interruption-overlay" class="modal-overlay hidden">
+    <div class="modal-card alert-modal-card">
+      <div class="modal-header">
+        <h2><i data-lucide="alert-triangle" class="warning-icon"></i> Phiên Pomodoro bị gián đoạn</h2>
+      </div>
+      <div class="modal-body">
+        <p>Bạn vừa dừng chu kỳ Pomodoro trước khi hoàn thành. Hãy ghi nhận nguyên nhân gián đoạn để thống kê sau này:</p>
+        <form id="interruption-form">
+          <div class="form-group">
+            <label for="interruption-reason">Lý do gián đoạn</label>
+            <select id="interruption-reason" class="form-control">
+              <option value="Self-Distraction">Tự phân tâm (Kiểm tra MXH, lướt web...)</option>
+              <option value="External-Distraction">Yếu tố bên ngoài (Điện thoại kêu, có người gọi...)</option>
+              <option value="Task-Finished">Đã hoàn thành công việc sớm hơn dự kiến</option>
+              <option value="Break-Needed">Cần nghỉ ngơi đột xuất / Lý do sức khỏe</option>
+              <option value="Other">Lý do khác</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="interruption-notes">Ghi chú thêm (tùy chọn)</label>
+            <input type="text" id="interruption-notes" class="form-control" placeholder="Ví dụ: Đồng nghiệp hỏi công việc, Khách gọi điện...">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-accent w-full">Ghi nhận & Hủy phiên</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main scripts -->
+  <script src="audio.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

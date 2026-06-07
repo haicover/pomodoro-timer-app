@@ -1,0 +1,18 @@
+{
+  "name": "zenfocus-pomodoro-timer",
+  "version": "1.0.0",
+  "description": "ZenFocus Pomodoro Timer & Productivity Suite",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx http-server ./ -p 3000 -o"
+  },
+  "keywords": [
+    "pomodoro",
+    "timer",
+    "productivity",
+    "focus",
+    "ambient-sounds"
+  ],
+  "author": "ZenFocus Team",
+  "license": "MIT"
+}
