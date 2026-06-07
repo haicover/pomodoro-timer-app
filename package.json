@@ -4,7 +4,7 @@
   "description": "ZenFocus Pomodoro Timer & Productivity Suite",
   "main": "index.html",
   "scripts": {
-    "dev": "npx http-server ./ -p 3000 -o"
+    "dev": "npx -y http-server ./ -p 3000 -o"
   },
   "keywords": [
     "pomodoro",
